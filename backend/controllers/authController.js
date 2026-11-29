@@ -36,63 +36,66 @@ function toAuthUser(user) {
 }
 
 async function register(req, res, next) {
-
-  const body = req.json
-  const { name, email, password, role = 'user', phone = '' } = body;
-
   try {
-    if (!isValidEmail || typeof email !== String) {
-      return createError("Invalid email or password", 400)
-    }
-    if (!name || typeof name !== String || name.trim().length <= 2) {
-      return createError("Enter the valid name", 400)
-    }
-    if (!password || typeof password !== String || password.length < 6) {
-      return createError("Password must be more than 6", 400)
-    }
-    const normalizedEmail = email.trim().toLowerCase();
-    const Resolvedname = name && name.trim();
-    const existingUser = await User.findOne({ email: normalizedEmail });
+    const { name, email, password, role = 'user', phone = '' } = req.body || {};
 
+    if (!isValidEmail(email)) {
+      throw createError('Invalid email address', 400);
+    }
+    if (typeof name !== 'string' || name.trim().length <= 2) {
+      throw createError('Name must be at least 3 characters', 400);
+    }
+    if (typeof password !== 'string' || password.length < 6) {
+      throw createError('Password must be at least 6 characters', 400);
+    }
+    if (!ALLOWED_ROLES.includes(role)) {
+      throw createError(`Role must be one of: ${ALLOWED_ROLES.join(', ')}`, 400);
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const resolvedName = name.trim();
     let userPayload;
+
     if (isDbConnected()) {
+      const existingUser = await User.findOne({ email: normalizedEmail });
       if (existingUser) {
-        createError("Email has been already registered", 400);
+        throw createError('User with this email already exists', 409);
       }
-      const Created = await User.create({
-        name: Resolvedname,
+      const created = await User.create({
+        name: resolvedName,
         email: normalizedEmail,
         password,
         role,
         phone,
-      })
-      userPayload = toAuthUser(Created)
+      });
+      userPayload = toAuthUser(created);
     } else {
       const existing = memoryStore.users.find((u) => u.email === normalizedEmail);
       if (existing) {
         throw createError('User with this email already exists', 409);
       }
+
+      const salt = await bcrypt.genSalt(10);
+      const hashedPassword = await bcrypt.hash(password, salt);
+
+      const newUser = {
+        id: `usr-${Date.now()}`,
+        name: resolvedName,
+        email: normalizedEmail,
+        password: hashedPassword,
+        role,
+        phone,
+        createdAt: new Date().toISOString(),
+      };
+
+      memoryStore.users.push(newUser);
+      userPayload = toAuthUser(newUser);
     }
 
-    const salt = 10;
-    const hashedPassword = (password, salt);
-
-    const newUser = {
-      id: `usr-${Date.now()}`,
-      name: resolvedName,
-      email: normalizedEmail,
-      password: hashedPassword,
-      role,
-      phone,
-      createdAt: new Date().toISOString(),
-    };
-
-    memoryStore.user.push(newUser);
-    userPayload = toAuthUser(newUser);
     const token = generateToken(userPayload);
     return sendSuccess(res, { user: userPayload, token }, 'User registered successfully', 201);
   } catch (error) {
-    return next(error)
+    return next(error);
   }
 }
 

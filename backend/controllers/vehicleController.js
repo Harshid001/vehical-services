@@ -11,7 +11,7 @@ const {
 } = require('../utils/helpers');
 
 async function findVehicleRecord(id) {
-  if (isDbConnected()) {zz
+  if (isDbConnected()) {
     if (!isValidId(id)) return null;
     const doc = await Vehicle.findById(id);
     return formatDoc(doc);
