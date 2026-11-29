@@ -1,0 +1,19 @@
+{
+  "name": "vehical-service-monorepo",
+  "version": "1.0.0",
+  "description": "Vehicle Service Application with decoupled Frontend (React Native / Expo) and Backend (Node.js / Express) both organized under MVC architecture",
+  "scripts": {
+    "frontend": "npm --prefix frontend start",
+    "frontend:web": "npm --prefix frontend run web",
+    "frontend:android": "npm --prefix frontend run android",
+    "frontend:ios": "npm --prefix frontend run ios",
+    "backend": "npm --prefix backend start",
+    "backend:dev": "npm --prefix backend run dev",
+    "install:frontend": "npm --prefix frontend install",
+    "install:backend": "npm --prefix backend install",
+    "install:all": "npm --prefix frontend install && npm --prefix backend install"
+  },
+  "keywords": ["vehicle-service", "react-native", "expo", "express", "mvc", "monorepo"],
+  "author": "",
+  "license": "ISC"
+}

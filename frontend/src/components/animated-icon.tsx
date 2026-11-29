@@ -1,3 +1,6 @@
+/**
+ * Reusable interface building blocks shared by frontend screens.
+ */
 import { Image } from 'expo-image';
 import * as SplashScreen from 'expo-splash-screen';
 import { useState } from 'react';

@@ -1,3 +1,6 @@
+/**
+ * Reusable React hooks for cross-screen behavior.
+ */
 import { useEffect, useState } from 'react';
 import { useColorScheme as useRNColorScheme } from 'react-native';
 

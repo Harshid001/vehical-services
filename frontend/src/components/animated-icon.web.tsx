@@ -1,3 +1,6 @@
+/**
+ * Reusable interface building blocks shared by frontend screens.
+ */
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Keyframe, Easing } from 'react-native-reanimated';
